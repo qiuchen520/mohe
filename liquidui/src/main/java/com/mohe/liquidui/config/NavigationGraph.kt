@@ -24,9 +24,9 @@ sealed class Route(val key: String, val level: Int) {
 object NavigationGraph {
     val root: Route = Route.Home
 
-    /** 首页可直达的一级页（由 [MenuConfig] 引用）。 */
+    /** 首页可直达的一级页（由 [MenuConfig] 引用，取各页条目路由去重）。 */
     val menuPages: List<Route>
-        get() = MenuConfig.pages.map { it.route }
+        get() = MenuConfig.pages.flatMap { page -> page.items.map { it.route } }.distinct()
 
     fun levelOf(route: Route): Int = route.level
 
