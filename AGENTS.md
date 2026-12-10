@@ -1,3 +1,5 @@
+> **本项目为「墨盒」改造版**：动手前必须先读 [`docs/COMMAND.md`](docs/COMMAND.md)——铁律、改动台账、功能位置地图、下一步任务。改动后同步更新它。
+
 # Repository Guidelines
 
 ## Project Overview
