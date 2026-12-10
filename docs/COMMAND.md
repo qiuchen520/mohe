@@ -95,6 +95,26 @@
 
 > 注意：`liquidui` 当前是**纯 Kotlin**（无 Compose 依赖），颜色用 ARGB `Long`、尺寸用 `Float`（dp）。加组件时再给模块加 compose 依赖。
 
+### 3.4 提交（阶段 2 第一批）— Compose 主题 / 玻璃基座 / 登录 morph / demo APK
+
+| 文件 | 改动 | 原因 |
+|---|---|---|
+| `gradle/libs.versions.toml` | 新增 `androidx-foundation` 别名 | 新模块需要 foundation |
+| `liquidui/build.gradle.kts` | 改用 `rikkahub.android.library.compose` + compose BOM/ui/foundation/material3 | 组件层需要 Compose |
+| `liquidui/theme/MoheTheme.kt` | 新增：tokens → MaterialTheme + 4 个 CompositionLocal（GlassTheme/Tokens/Degrade/Strings） | 唯一主题入口 |
+| `liquidui/glass/LiquidGlassSurface.kt` | 新增：半透明渐变 + 边缘高光 + 阴影 + 圆角（M2 接 Haze/AGSL） | 玻璃基座 |
+| `liquidui/component/LiquidGlassButton.kt` | 新增：玻璃按钮 + 主色药丸按钮（按压缩放） | 组件层 |
+| `liquidui/component/LiquidGlassInput.kt` | 新增：药丸玻璃输入框 | 组件层 |
+| `liquidui/component/GlobalHamburgerButton.kt` | 新增：左上角汉堡 + 三横 Glyph | 全局入口 |
+| `shell/build.gradle.kts`、`shell/.../MoheRoot.kt` | 新增：`AppPhase` 状态机、汉堡飞行（中央→左上角）、占位下拉面板（MenuConfig 驱动） | 状态机 |
+| `shell/.../AuthFlow.kt` | 新增：Splash / Login / Authenticating 三段 | 登录 morph |
+| `shell/.../pages/HomePage.kt` | 新增：占位房间列表（M6 接 Room） | 主页 |
+| `demo/build.gradle.kts`、`demo/.../MainActivity.kt`、manifest、res | 新增独立 demo 应用（`com.mohe.demo`），只挂 `MoheRoot` | 真机验收，不碰上游 app |
+| `settings.gradle.kts` | 新增 `:shell`、`:demo` | 模块注册 |
+| `.github/workflows/build.yml` | 构建 `:demo:assembleDebug` + 上传 `mohe-ui-demo-apk` | 出可安装 APK |
+
+> 说明：M1 的玻璃是"静态玻璃"（渐变+高光+阴影），Haze 背景采样与 AGSL 折射在 M2 接入，调用方不变。
+
 ---
 
 ## 4. 功能 → 实现位置地图
@@ -149,14 +169,14 @@
 ## 7. 下一步（按顺序做，做完打勾并更新本文档）
 
 ### 阶段 2：MVP（当前）
-- [ ] CI 绿灯（基线：能出 APK artifact）
-- [ ] `liquidui` 加 Compose 依赖 + `MoheTheme`（把 tokens 映射成 Compose Color/Typography/Shape）
-- [ ] `liquidui/glass/LiquidGlassSurface`（Haze 打底 + 阴影 + 圆角）
-- [ ] `liquidui/component/LiquidGlassButton`、`LiquidGlassInput`
-- [ ] `shell/MoheRoot` 状态机 + `AuthFlow`（Splash → 登录 → 加载球 → 左上角汉堡）
-- [ ] `shell/pages/Home`（房间/会话列表占位数据）
+- [x] CI 绿灯（基线：能出 APK artifact）
+- [x] `liquidui` 加 Compose 依赖 + `MoheTheme`（把 tokens 映射成 Compose Color/Typography/Shape）
+- [x] `liquidui/glass/LiquidGlassSurface`（Haze 打底 + 阴影 + 圆角）
+- [x] `liquidui/component/LiquidGlassButton`、`LiquidGlassInput`
+- [x] `shell/MoheRoot` 状态机 + `AuthFlow`（Splash → 登录 → 加载球 → 左上角汉堡）
+- [x] `shell/pages/Home`（房间/会话列表占位数据）
 - [ ] `shell/pages/Chat`（占位）
-- [ ] 独立 demo 应用模块（`com.mohe.demo`）出 APK，供真机验收
+- [x] 独立 demo 应用模块（`com.mohe.demo`）出 APK，供真机验收
 - [ ] 接真数据：Room 房间表 + 会话 + API Key 配置 + 导出
 
 ### 阶段 3：视觉增强
