@@ -52,14 +52,14 @@ class _SplashScreenState extends State<SplashScreen>
             ),
           ),
           const SizedBox(height: 22),
-          const BrandWordmark(size: 46),
+          const BrandWordmark(size: 46, color: Color(0xFF101114)),
           const SizedBox(height: 12),
           FadeTransition(
             opacity: _taglineIn,
             child: Text(
               strings.tagline,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.6),
+                color: const Color(0x99000000),
                 fontSize: 12,
                 letterSpacing: 1.2,
               ),

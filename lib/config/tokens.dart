@@ -14,8 +14,12 @@ class LiquidGlassTokens {
 
   // 玻璃材质（浅色 / 深色分开配，不是简单反色）
   Color get glassTintLight => const Color(0xFFFFFFFF);
+  Color get bgTop => const Color(0xFFFFFFFF);
+  Color get bgMid => const Color(0xFFEFF7FF);
+  Color get bgBottom => const Color(0xFFE3F0FF);
+  Color get sunGlow => const Color(0xFFFFF1D6);
   Color get glassTintDark => const Color(0xFF20293A);
-  Color get glassEdgeLight => const Color(0xCCFFFFFF);
+  Color get glassEdgeLight => const Color(0xE6FFFFFF);
   Color get glassEdgeDark => const Color(0x33FFFFFF);
 
   // 几何
@@ -36,7 +40,7 @@ class LiquidGlassTokens {
   // 玻璃参数（深浅色不同）
   double get blurLight => 22;
   double get blurDark => 26;
-  double get glassAlphaLight => 0.62;
+  double get glassAlphaLight => 0.55;
   double get glassAlphaDark => 0.34;
   double get highlightLight => 0.55;
   double get highlightDark => 0.28;

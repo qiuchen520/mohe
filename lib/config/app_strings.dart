@@ -9,6 +9,9 @@ class AppStrings {
   String get loginLoading => '正在准备…';
   String get homeTitle => '会话';
   String get homeEmptyTitle => '还没有会话';
+  String get homeNewChat => '新对话';
+  String get homeRooms => '房间';
+  String get homeSettings => '设置';
   String get errorTitle => '出错了';
   String get errorRetry => '重试';
   String get exportTitle => '导出与恢复';
@@ -25,6 +28,10 @@ class AppStrings {
     'menu_page_system': '系统',
     'menu_settings': '设置',
     'menu_perf': '性能面板',
+    'menu_page_main': '常用',
+    'home_new_chat': '新对话',
+    'home_rooms': '房间',
+    'home_settings': '设置',
   };
 
   /// 配置里的 key → 文案；缺省回退 key（便于发现漏配）。

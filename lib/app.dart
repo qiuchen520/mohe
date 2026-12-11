@@ -64,66 +64,57 @@ class _MoheAppState extends State<MoheApp> {
 
   @override
   Widget build(BuildContext context) {
-    final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
-
     return MaterialApp(
       title: strings.appName,
       debugShowCheckedModeBanner: false,
-      theme: _buildTheme(dark),
+      theme: _buildTheme(),
+      themeMode: ThemeMode.light,
       home: Scaffold(
         backgroundColor: Colors.transparent,
-        body: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFF070B14), Color(0xFF12203A), Color(0xFF070B14)],
-            ),
-          ),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 380),
-                  child: KeyedSubtree(key: ValueKey(_phase), child: _buildPhase()),
-                ),
+        body: Stack(
+          children: [
+            const Positioned.fill(child: _BrightBackground()),
+            Positioned.fill(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 380),
+                child: KeyedSubtree(key: ValueKey(_phase), child: _buildPhase()),
               ),
-              if (_phase == AppPhase.authenticating || _phase == AppPhase.ready)
-                Positioned.fill(
-                  child: AnimatedAlign(
-                    alignment: _phase == AppPhase.ready
-                        ? Alignment.topLeft
-                        : Alignment.center,
-                    duration: anim.hamburgerFlight,
-                    curve: Curves.easeOutCubic,
-                    child: Padding(
-                      padding: EdgeInsets.only(
-                        left: _phase == AppPhase.ready ? 16 : 0,
-                        top: _phase == AppPhase.ready ? 8 : 0,
-                      ),
-                      child: MorphHamburger(
-                        loading: _phase == AppPhase.authenticating,
-                        semanticLabel: strings.appName,
-                        onTap: () {
-                          if (_phase == AppPhase.ready) {
-                            setState(() => _menuOpen = !_menuOpen);
-                          }
-                        },
-                      ),
+            ),
+            if (_phase == AppPhase.authenticating || _phase == AppPhase.ready)
+              Positioned.fill(
+                child: AnimatedAlign(
+                  alignment: _phase == AppPhase.ready
+                      ? Alignment.topLeft
+                      : Alignment.center,
+                  duration: anim.hamburgerFlight,
+                  curve: Curves.easeOutCubic,
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      left: _phase == AppPhase.ready ? 16 : 0,
+                      top: _phase == AppPhase.ready ? 8 : 0,
+                    ),
+                    child: MorphHamburger(
+                      loading: _phase == AppPhase.authenticating,
+                      semanticLabel: strings.appName,
+                      onTap: () {
+                        if (_phase == AppPhase.ready) {
+                          setState(() => _menuOpen = !_menuOpen);
+                        }
+                      },
                     ),
                   ),
                 ),
-              if (_menuOpen && _phase == AppPhase.ready)
-                Positioned(
-                  top: 72,
-                  left: 16,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 280, maxHeight: 440),
-                    child: _MenuPanel(onClose: () => setState(() => _menuOpen = false)),
-                  ),
+              ),
+            if (_menuOpen && _phase == AppPhase.ready)
+              Positioned(
+                top: 72,
+                left: 16,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 280, maxHeight: 420),
+                  child: _MenuPanel(onClose: () => setState(() => _menuOpen = false)),
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
       ),
     );
@@ -142,14 +133,66 @@ class _MoheAppState extends State<MoheApp> {
     }
   }
 
-  ThemeData _buildTheme(bool dark) {
+  ThemeData _buildTheme() {
     return ThemeData(
       useMaterial3: true,
-      brightness: dark ? Brightness.dark : Brightness.light,
+      brightness: Brightness.light,
       scaffoldBackgroundColor: Colors.transparent,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: tokens.primaryBlue,
-        brightness: dark ? Brightness.dark : Brightness.light,
+      colorScheme: ColorScheme.fromSeed(seedColor: tokens.primaryBlue),
+    );
+  }
+}
+
+/// 明亮白底 + 两团暖光，像被阳光照过的纸。
+class _BrightBackground extends StatelessWidget {
+  const _BrightBackground();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [tokens.bgTop, tokens.bgMid, tokens.bgBottom],
+        ),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            top: -120,
+            right: -80,
+            child: _Glow(color: tokens.sunGlow, size: 320),
+          ),
+          Positioned(
+            bottom: -140,
+            left: -100,
+            child: _Glow(color: tokens.primaryBlue.withValues(alpha: 0.12), size: 360),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Glow extends StatelessWidget {
+  const _Glow({required this.color, required this.size});
+
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            colors: [color.withValues(alpha: 0.55), color.withValues(alpha: 0)],
+          ),
+        ),
       ),
     );
   }
@@ -163,42 +206,24 @@ class _MenuPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = dark ? tokens.textPrimaryDark : tokens.textPrimaryLight;
-    final secondary = dark ? tokens.textSecondaryDark : tokens.textSecondaryLight;
-
     return GlassSurface(
       radius: tokens.radiusLg,
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(8),
       child: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
-              child: Text(
-                strings.appName,
-                style: TextStyle(color: textColor, fontSize: 15, fontWeight: FontWeight.w700),
-              ),
-            ),
             for (final page in menuPages) ...[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(10, 6, 10, 2),
-                child: Text(
-                  strings.resolve(page.titleKey),
-                  style: TextStyle(color: secondary, fontSize: 11),
-                ),
-              ),
               for (final item in page.items)
                 InkWell(
                   borderRadius: BorderRadius.circular(tokens.radiusSm),
                   onTap: onClose,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                     child: Text(
                       strings.resolve(item.labelKey),
-                      style: TextStyle(color: textColor, fontSize: 14),
+                      style: TextStyle(color: tokens.textPrimaryLight, fontSize: 15),
                     ),
                   ),
                 ),

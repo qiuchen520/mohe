@@ -62,7 +62,7 @@ class _LoadingScreenState extends State<LoadingScreen>
           const SizedBox(height: 14),
           Text(
             strings.loginLoading,
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
+            style: const TextStyle(color: Color(0x99000000), fontSize: 12),
           ),
         ],
       ),

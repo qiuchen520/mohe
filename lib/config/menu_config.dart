@@ -12,21 +12,12 @@ class MenuPageSpec {
   final List<MenuItemSpec> items;
 }
 
-/// 加一页只改这里；面板与页签自动跟随。
+/// 只保留主页需要的几个入口；加项只改这里。
 const List<MenuPageSpec> menuPages = [
-  MenuPageSpec('menu_page_chats', [
+  MenuPageSpec('menu_page_main', [
     MenuItemSpec('menu_rooms', MoheRoute.home),
-    MenuItemSpec('menu_assistants', MoheRoute.home),
-  ]),
-  MenuPageSpec('menu_page_model', [
     MenuItemSpec('menu_providers', MoheRoute.modelConfig),
-  ]),
-  MenuPageSpec('menu_page_data', [
-    MenuItemSpec('menu_memory', MoheRoute.memoryConfig),
     MenuItemSpec('menu_export', MoheRoute.exportPage),
-  ]),
-  MenuPageSpec('menu_page_system', [
     MenuItemSpec('menu_settings', MoheRoute.settings),
-    MenuItemSpec('menu_perf', MoheRoute.perfPanel),
   ]),
 ];
