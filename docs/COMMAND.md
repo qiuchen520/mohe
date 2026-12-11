@@ -30,6 +30,7 @@
 | 8 | **手势唯一仲裁** | 所有热区按 `GesturePriority` 注册，禁止各组件抢手势 |
 | 9 | **状态组件玻璃化** | 禁止裸 Material 弹窗/Toast 默认样式/AlertDialog 默认外观 |
 | 10 | **无障碍** | 系统"减少动态效果"直接映射降级档；关动效不减功能；所有可点控件有内容描述 |
+| 11 | **品牌引用只在介绍文件** | README/介绍文档可写来源归属（AGPL 要求）；**UI 文案、代码注释、命名里禁止出现"参考/致敬/仿某某"**，CI 有守卫扫描 `liquidui/ shell/ demo/` |
 
 ---
 
@@ -114,6 +115,15 @@
 | `.github/workflows/build.yml` | 构建 `:demo:assembleDebug` + 上传 `mohe-ui-demo-apk` | 出可安装 APK |
 
 > 说明：M1 的玻璃是"静态玻璃"（渐变+高光+阴影），Haze 背景采样与 AGSL 折射在 M2 接入，调用方不变。
+
+### 3.5 提交 `f5aeb06` — 修复 + CI 绿
+
+| 文件 | 改动 | 原因 |
+|---|---|---|
+| `liquidui/config/NavigationGraph.kt` | `menuPages` 改为从 `MenuConfig` 条目录取 route 去重 | 编译错误：`MenuPageSpec` 没有 `route` 字段 |
+| `.github/workflows/build.yml` | 新增品牌守卫步骤（扫描 `liquidui/ shell/ demo/` 是否出现上游品牌） | CI 强制执行铁律 #11 |
+
+> **CI 结果**：`48558985528` **success**，产出两个 artifact：`mohe-debug-apk`（170.8MB，含完整 app）与 `mohe-ui-demo-apk`（12.1MB，UI 演示壳）。
 
 ---
 

@@ -44,6 +44,13 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Brand reference guard
+        run: |
+          if grep -rn "RikkaHub\|rikkahub" liquidui shell demo ; then
+            echo "::error::UI/壳层不得出现上游品牌引用（只允许出现在 README/介绍文件）"
+            exit 1
+          fi
+
       - name: Build debug APKs
         run: ./gradlew assembleGithubDebug :demo:assembleDebug --stacktrace
 
