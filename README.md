@@ -1,42 +1,49 @@
 # 墨盒 MoHe
 
-跨平台的 AI 对话客户端：一套代码，目标覆盖 Android / iOS / 桌面。
+本地优先的 AI 协作空间。一套 Flutter 代码，目标覆盖 Android / iOS / 桌面。
 
-> 当前状态：**P0 阶段**。基于 [RikkaHub](https://github.com/rikkahub/rikkahub)（AGPL-3.0）改造，正在把 UI 换成墨盒自己的设计。
+> 视觉核心：纯代码绘制的液态玻璃界面（背景模糊 + 边缘高光 + 后续 shader 折射），不使用系统默认外观。
 
-## 这是什么
+## 现在能跑什么
 
-墨盒是一个聊天客户端。模型调用走**你自己的 API Key**（OpenAI / Anthropic / Google 等兼容接口），墨盒不内置模型、不收集你的对话。
-
-## 与 RikkaHub 的关系
-
-墨盒 fork 自 [RikkaHub](https://github.com/rikkahub/rikkahub)，遵照原项目的 **AGPL-3.0** 许可。上游版权归原作者及其贡献者所有；墨盒的改动同样以 AGPL-3.0 发布。
-
-- 上游仓库：https://github.com/rikkahub/rikkahub
-- 许可证：[AGPL-3.0](LICENSE)
+- Splash → 输入网名 → 主色按钮 → 加载球 → 蓝底白三横飞到左上角 → 占位房间列表
+- 左上角汉堡可点开玻璃下拉菜单（内容由 `lib/config/menu_config.dart` 驱动）
+- 深色/浅色两套玻璃参数
 
 ## 开发
 
-需要 JDK 21 与 Android SDK。
+需要 Flutter stable 与 Android SDK / Xcode / 桌面工具链。
 
 ```bash
-./gradlew assembleGithubDebug   # 构建 debug APK
-./gradlew test                  # 单元测试
-./gradlew spotlessApply         # 格式化
+flutter pub get
+flutter analyze
+flutter run                 # 连真机
+flutter build apk --debug   # 出 APK
+flutter build web --release # 出网页预览
 ```
 
-CI 见 [`.github/workflows/build.yml`](.github/workflows/build.yml)：公开仓库的 GitHub Actions 免费，推送到 `master` 会自动出包。
+CI 见 `.github/workflows/flutter.yml`：推 `master` 自动出 APK 与网页产物。
+
+## 目录
+
+```
+lib/
+├─ config/     # 10 个单一数据源：令牌/文案/降级/动画/导航/菜单
+├─ ui/         # 玻璃组件：GlassSurface / Hamburger / Buttons / Input
+├─ screens/    # splash / login / home
+└─ app.dart    # 状态机与全局汉堡
+```
 
 ## 路线
 
 | 阶段 | 内容 |
 |---|---|
-| P0 | 改包名/应用名、去 Firebase、CI 跑通 |
-| P1 | 墨盒设计系统（主题/字体/图标）、重做核心页面 |
-| P2 | 内核 KMP 化（网络层换 Ktor、Room/DataStore 上 KMP） |
-| P3 | Compose Multiplatform 出 iOS + 桌面 |
-| P4 | 发布（APK / 桌面包 / TestFlight） |
+| M1 | 骨架：登录 morph、左上角汉堡、占位列表（已完成，待真机确认） |
+| M2 | 玻璃升级：Haze 等价的背景采样 + 自定义 fragment shader（折射/色散/噪点/触摸光斑） |
+| M3 | i 字面板、分裂圆球、二级/三级页、流体返回键 |
+| M4 | 房间与本地存储、模型配置、导出导入 |
+| M5 | iOS / 桌面打包 |
 
 ## 许可
 
-[GNU Affero General Public License v3.0](LICENSE)。分发或提供网络服务时必须同样以 AGPL-3.0 公开源码。
+AGPL-3.0，见 `LICENSE`。分发或提供网络服务时必须同样公开源码。
