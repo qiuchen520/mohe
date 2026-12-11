@@ -11,6 +11,7 @@ import 'screens/home.dart';
 import 'screens/loading.dart';
 import 'screens/login.dart';
 import 'screens/splash.dart';
+import 'ui/dynamic_island.dart';
 import 'ui/glass.dart';
 import 'ui/hamburger.dart';
 
@@ -102,6 +103,19 @@ class _MoheAppState extends State<MoheApp> {
                         }
                       },
                     ),
+                  ),
+                ),
+              ),
+            if (_phase == AppPhase.ready)
+              Positioned(
+                top: 10,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: DynamicIsland(
+                    title: _nickname.isEmpty ? strings.appName : _nickname,
+                    status: strings.islandStatusIdle,
+                    expandedHint: strings.islandHint,
                   ),
                 ),
               ),

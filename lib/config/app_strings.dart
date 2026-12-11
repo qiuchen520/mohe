@@ -12,6 +12,9 @@ class AppStrings {
   String get homeNewChat => '新对话';
   String get homeRooms => '房间';
   String get homeSettings => '设置';
+  String get islandStatusIdle => '就绪';
+  String get islandHint => '点一下展开 · 下滑切任务';
+  String get islandGenerating => '生成中';
   String get errorTitle => '出错了';
   String get errorRetry => '重试';
   String get exportTitle => '导出与恢复';

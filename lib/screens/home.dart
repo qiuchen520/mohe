@@ -3,64 +3,64 @@ import 'package:flutter/material.dart';
 import '../config/app_strings.dart';
 import '../config/tokens.dart';
 import '../ui/brand_logo.dart';
-import '../ui/buttons.dart';
+import '../ui/icon_action.dart';
 
-/// 主页：只放几个入口按钮，不放列表。
+/// 主页：中间品牌 + 底部三个圆形图标入口（不再用全宽按钮）。
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.nickname, this.onOpenMenu});
+  const HomeScreen({super.key, required this.nickname});
 
   final String nickname;
-  final VoidCallback? onOpenMenu;
 
   @override
   Widget build(BuildContext context) {
-    final textColor = tokens.textPrimaryLight;
-    final secondary = tokens.textSecondaryLight;
-
     return SafeArea(
       child: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: tokens.maxContentWidth),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 28),
+            padding: const EdgeInsets.fromLTRB(28, 84, 28, 40),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                const Spacer(flex: 3),
+                const BrandLogo(size: 92),
+                const SizedBox(height: 18),
+                Text(
+                  strings.appName,
+                  style: TextStyle(
+                    fontFamily: tokens.handFont,
+                    color: tokens.textPrimaryLight,
+                    fontSize: 44,
+                    letterSpacing: 4,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  nickname.isEmpty ? strings.tagline : nickname,
+                  style: TextStyle(color: tokens.textSecondaryLight, fontSize: 12),
+                ),
+                const Spacer(flex: 4),
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    const BrandLogo(size: 58),
-                    const SizedBox(width: 14),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          strings.appName,
-                          style: TextStyle(
-                            fontFamily: tokens.handFont,
-                            color: textColor,
-                            fontSize: 34,
-                            letterSpacing: 2,
-                          ),
-                        ),
-                        Text(
-                          nickname.isEmpty ? strings.tagline : nickname,
-                          style: TextStyle(color: secondary, fontSize: 12),
-                        ),
-                      ],
+                    GlassIconAction(
+                      icon: Icons.add_comment_rounded,
+                      label: strings.homeNewChat,
+                      primary: true,
+                      onTap: () {},
+                    ),
+                    GlassIconAction(
+                      icon: Icons.folder_open_rounded,
+                      label: strings.homeRooms,
+                      onTap: () {},
+                    ),
+                    GlassIconAction(
+                      icon: Icons.tune_rounded,
+                      label: strings.homeSettings,
+                      onTap: () {},
                     ),
                   ],
                 ),
-                const SizedBox(height: 56),
-                SizedBox(
-                  width: double.infinity,
-                  child: Center(
-                    child: PrimaryButton(text: strings.homeNewChat, onTap: () {}),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Center(child: GlassButton(text: strings.homeRooms, onTap: () {})),
-                const SizedBox(height: 14),
-                Center(child: GlassButton(text: strings.homeSettings, onTap: () {})),
+                const SizedBox(height: 24),
               ],
             ),
           ),
