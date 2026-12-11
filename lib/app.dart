@@ -6,6 +6,7 @@ import 'config/animations.dart';
 import 'config/app_strings.dart';
 import 'config/degrade.dart';
 import 'config/menu_config.dart';
+import 'config/navigation.dart';
 import 'config/tokens.dart';
 import 'screens/home.dart';
 import 'screens/loading.dart';
@@ -212,38 +213,58 @@ class _Glow extends StatelessWidget {
   }
 }
 
-/// 占位下拉面板（M2 换成分裂圆球 + i 字面板）。内容由 menuPages 配置驱动。
+/// 三条杠下拉面板：只放图标（文字只作 tooltip/无障碍），改哪项只动 MenuConfig。
 class _MenuPanel extends StatelessWidget {
   const _MenuPanel({required this.onClose});
 
   final VoidCallback onClose;
 
+  IconData _iconFor(MoheRoute route) {
+    switch (route) {
+      case MoheRoute.home:
+        return Icons.folder_open_rounded;
+      case MoheRoute.modelConfig:
+        return Icons.vpn_key_rounded;
+      case MoheRoute.exportPage:
+        return Icons.ios_share_rounded;
+      case MoheRoute.settings:
+        return Icons.tune_rounded;
+      default:
+        return Icons.circle_outlined;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return GlassSurface(
       radius: tokens.radiusLg,
-      padding: const EdgeInsets.all(8),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final page in menuPages) ...[
-              for (final item in page.items)
-                InkWell(
-                  borderRadius: BorderRadius.circular(tokens.radiusSm),
-                  onTap: onClose,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                    child: Text(
-                      strings.resolve(item.labelKey),
-                      style: TextStyle(color: tokens.textPrimaryLight, fontSize: 15),
+      padding: const EdgeInsets.all(10),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final page in menuPages)
+            for (final item in page.items)
+              Tooltip(
+                message: strings.resolve(item.labelKey),
+                child: Semantics(
+                  button: true,
+                  label: strings.resolve(item.labelKey),
+                  child: GestureDetector(
+                    onTap: onClose,
+                    child: GlassSurface(
+                      radius: tokens.radiusMd,
+                      padding: const EdgeInsets.all(13),
+                      child: Icon(
+                        _iconFor(item.route),
+                        size: 22,
+                        color: tokens.textPrimaryLight,
+                      ),
                     ),
                   ),
                 ),
-            ],
-          ],
-        ),
+              ),
+        ],
       ),
     );
   }

@@ -4,6 +4,8 @@ import '../config/app_strings.dart';
 import '../config/tokens.dart';
 import '../ui/brand_logo.dart';
 import '../ui/icon_action.dart';
+import 'chat_screen.dart';
+import 'settings_screen.dart';
 
 /// 主页：中间品牌 + 底部三个圆形图标入口（不再用全宽按钮）。
 class HomeScreen extends StatelessWidget {
@@ -46,7 +48,9 @@ class HomeScreen extends StatelessWidget {
                       icon: Icons.add_comment_rounded,
                       label: strings.homeNewChat,
                       primary: true,
-                      onTap: () {},
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const ChatScreen()),
+                      ),
                     ),
                     GlassIconAction(
                       icon: Icons.folder_open_rounded,
@@ -56,7 +60,9 @@ class HomeScreen extends StatelessWidget {
                     GlassIconAction(
                       icon: Icons.tune_rounded,
                       label: strings.homeSettings,
-                      onTap: () {},
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                      ),
                     ),
                   ],
                 ),
