@@ -29,9 +29,12 @@ class HomeScreen extends StatelessWidget {
     final secondary = dark ? tokens.textSecondaryDark : tokens.textSecondaryLight;
 
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 76, 16, 0),
-        child: Column(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: tokens.maxContentWidth),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 76, 16, 0),
+            child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -74,6 +77,8 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           ],
+            ),
+          ),
         ),
       ),
     );

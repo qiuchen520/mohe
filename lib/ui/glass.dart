@@ -34,7 +34,6 @@ class GlassSurface extends StatelessWidget {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
         child: Container(
-          padding: padding,
           decoration: BoxDecoration(
             borderRadius: r,
             gradient: LinearGradient(
@@ -58,7 +57,34 @@ class GlassSurface extends StatelessWidget {
               ),
             ],
           ),
-          child: child,
+          child: Stack(
+            children: [
+              // 顶部高光：让玻璃有"受光面"，而不是一块均匀色块
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: r,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        stops: const [0.0, 0.35, 1.0],
+                        colors: [
+                          Colors.white.withValues(alpha: dark ? 0.10 : 0.32),
+                          Colors.transparent,
+                          tokens.primaryBlue.withValues(alpha: 0.05),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (padding == null)
+                child
+              else
+                Padding(padding: padding!, child: child),
+            ],
+          ),
         ),
       ),
     );

@@ -27,6 +27,9 @@ class LiquidGlassTokens {
   double get touchTargetMin => 48;
   double get panelGap => 10;
 
+  /// 内容最大宽度：手机上几乎满宽，平板/桌面/网页上居中不拉伸。
+  double get maxContentWidth => 560;
+
   // 玻璃参数（深浅色不同）
   double get blurLight => 22;
   double get blurDark => 26;

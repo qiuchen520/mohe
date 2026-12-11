@@ -24,9 +24,11 @@ class LoginScreen extends StatelessWidget {
 
     return SafeArea(
       child: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 28),
-          child: Column(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: tokens.maxContentWidth),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
@@ -56,6 +58,7 @@ class LoginScreen extends StatelessWidget {
                 ),
               ),
             ],
+          ),
           ),
         ),
       ),
