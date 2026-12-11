@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../config/app_strings.dart';
 import '../config/tokens.dart';
 import '../ui/app_input.dart';
+import '../ui/brand_logo.dart';
 import '../ui/buttons.dart';
 
 /// 登录：网名 + 主色按钮（无真实账号，仅本地初始化）。
@@ -31,13 +32,15 @@ class LoginScreen extends StatelessWidget {
             child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              const BrandLogo(size: 84),
+              const SizedBox(height: 16),
               Text(
                 strings.appName,
                 style: TextStyle(
+                  fontFamily: tokens.handFont,
                   color: textColor,
-                  fontSize: 32,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.5,
+                  fontSize: 38,
+                  letterSpacing: 3,
                 ),
               ),
               const SizedBox(height: 8),
@@ -60,24 +63,6 @@ class LoginScreen extends StatelessWidget {
             ],
           ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// 初始化中：只有一行提示，加载球在根节点中央（避免文字压住球）。
-class AuthenticatingScreen extends StatelessWidget {
-  const AuthenticatingScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.only(top: 96),
-        child: Text(
-          strings.loginLoading,
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 13),
         ),
       ),
     );

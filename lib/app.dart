@@ -8,6 +8,7 @@ import 'config/degrade.dart';
 import 'config/menu_config.dart';
 import 'config/tokens.dart';
 import 'screens/home.dart';
+import 'screens/loading.dart';
 import 'screens/login.dart';
 import 'screens/splash.dart';
 import 'ui/glass.dart';
@@ -35,7 +36,7 @@ class _MoheAppState extends State<MoheApp> {
   @override
   void initState() {
     super.initState();
-    _timer = Timer(const Duration(milliseconds: 1300), () {
+    _timer = Timer(const Duration(milliseconds: 1250), () {
       if (mounted) setState(() => _phase = AppPhase.login);
     });
   }
@@ -56,7 +57,7 @@ class _MoheAppState extends State<MoheApp> {
       _menuOpen = false;
     });
     _timer?.cancel();
-    _timer = Timer(const Duration(milliseconds: 1400), () {
+    _timer = Timer(const Duration(milliseconds: 650), () {
       if (mounted) setState(() => _phase = AppPhase.ready);
     });
   }
@@ -135,7 +136,7 @@ class _MoheAppState extends State<MoheApp> {
       case AppPhase.login:
         return LoginScreen(controller: _controller, onSubmit: _startAuth);
       case AppPhase.authenticating:
-        return const AuthenticatingScreen();
+        return const LoadingScreen();
       case AppPhase.ready:
         return HomeScreen(nickname: _nickname);
     }

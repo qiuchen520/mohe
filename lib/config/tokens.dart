@@ -27,6 +27,9 @@ class LiquidGlassTokens {
   double get touchTargetMin => 48;
   double get panelGap => 10;
 
+  /// 手写体字族（OFL 授权，见 assets/fonts/OFL.txt）
+  String get handFont => 'MoheHand';
+
   /// 内容最大宽度：手机上几乎满宽，平板/桌面/网页上居中不拉伸。
   double get maxContentWidth => 560;
 

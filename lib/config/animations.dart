@@ -2,8 +2,8 @@
 class AnimationTokens {
   const AnimationTokens();
 
-  Duration get splashFade => const Duration(milliseconds: 600);
-  Duration get splashHold => const Duration(milliseconds: 700);
+  Duration get splashIn => const Duration(milliseconds: 900);
+  Duration get splashHold => const Duration(milliseconds: 500);
   Duration get logoOut => const Duration(milliseconds: 400);
   Duration get inputFade => const Duration(milliseconds: 250);
   Duration get orbMorph => const Duration(milliseconds: 320);

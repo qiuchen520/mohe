@@ -17,3 +17,11 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/branding/app_icon.jpg
+
+  fonts:
+    - family: MoheHand
+      fonts:
+        - asset: assets/fonts/MaShanZheng-Regular.ttf

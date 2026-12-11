@@ -2,37 +2,70 @@ import 'package:flutter/material.dart';
 
 import '../config/animations.dart';
 import '../config/app_strings.dart';
+import '../ui/brand_logo.dart';
 
-/// 启动页：应用名淡入（动画由父级状态机驱动推进）。
-class SplashScreen extends StatelessWidget {
+/// 开屏：图标弹入 + 手写字标逐笔显现 + 标语淡入。
+class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
   @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: anim.splashIn,
+  )..forward();
+
+  late final Animation<double> _logoIn = CurvedAnimation(
+    parent: _c,
+    curve: const Interval(0.0, 0.55, curve: Curves.easeOutBack),
+  );
+  late final Animation<double> _logoFade = CurvedAnimation(
+    parent: _c,
+    curve: const Interval(0.0, 0.35, curve: Curves.easeOut),
+  );
+  late final Animation<double> _taglineIn = CurvedAnimation(
+    parent: _c,
+    curve: const Interval(0.7, 1.0, curve: Curves.easeOut),
+  );
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: anim.splashFade,
-      builder: (context, value, child) => Opacity(opacity: value, child: child),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              strings.appName,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 40,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 2,
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FadeTransition(
+            opacity: _logoFade,
+            child: ScaleTransition(
+              scale: Tween(begin: 0.82, end: 1.0).animate(_logoIn),
+              child: const BrandLogo(size: 116),
+            ),
+          ),
+          const SizedBox(height: 22),
+          const BrandWordmark(size: 46),
+          const SizedBox(height: 12),
+          FadeTransition(
+            opacity: _taglineIn,
+            child: Text(
+              strings.tagline,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.6),
+                fontSize: 12,
+                letterSpacing: 1.2,
               ),
             ),
-            const SizedBox(height: 10),
-            Text(
-              strings.tagline,
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 13),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
