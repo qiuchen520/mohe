@@ -14,6 +14,8 @@ class GlassIconAction extends StatelessWidget {
   });
 
   final IconData icon;
+
+  /// 只作为无障碍标签使用，界面上不再显示文字。
   final String label;
   final VoidCallback onTap;
   final bool primary;
@@ -53,8 +55,6 @@ class GlassIconAction extends StatelessWidget {
                       child: Icon(icon, color: fg, size: 24),
                     ),
             ),
-            const SizedBox(height: 8),
-            Text(label, style: TextStyle(color: tokens.textSecondaryLight, fontSize: 11)),
           ],
         ),
       ),
