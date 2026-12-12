@@ -188,20 +188,20 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget _composer() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
       child: Row(
         children: [
           Expanded(
             child: GlassSurface(
-              radius: tokens.radiusPill,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              radius: 26,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
               child: TextField(
                 controller: _input,
                 textInputAction: TextInputAction.send,
                 onSubmitted: (_) => _send(),
                 minLines: 1,
                 maxLines: 4,
-                style: TextStyle(color: tokens.textPrimaryLight, fontSize: 14),
+                style: TextStyle(color: tokens.textPrimaryLight, fontSize: 15, height: 1.4),
                 decoration: const InputDecoration(
                   isCollapsed: true,
                   border: InputBorder.none,
@@ -214,8 +214,8 @@ class _ChatScreenState extends State<ChatScreen> {
           GestureDetector(
             onTap: _send,
             child: Container(
-              width: 44,
-              height: 44,
+              width: 50,
+              height: 50,
               decoration: BoxDecoration(
                 color: _sending ? tokens.primaryBlue.withValues(alpha: 0.5) : tokens.primaryBlue,
                 shape: BoxShape.circle,

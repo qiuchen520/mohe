@@ -239,9 +239,9 @@ class _MenuPanel extends StatelessWidget {
     return GlassSurface(
       radius: tokens.radiusLg,
       padding: const EdgeInsets.all(10),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (final page in menuPages)
             for (final item in page.items)
@@ -254,7 +254,7 @@ class _MenuPanel extends StatelessWidget {
                     onTap: onClose,
                     child: GlassSurface(
                       radius: tokens.radiusMd,
-                      padding: const EdgeInsets.all(13),
+                      padding: const EdgeInsets.all(14),
                       child: Icon(
                         _iconFor(item.route),
                         size: 22,
@@ -264,6 +264,7 @@ class _MenuPanel extends StatelessWidget {
                   ),
                 ),
               ),
+          const SizedBox(height: 8),
         ],
       ),
     );
