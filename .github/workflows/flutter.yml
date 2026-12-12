@@ -30,6 +30,11 @@ jobs:
       - name: Ensure Flutter platform scaffolding
         run: flutter create --platforms=android,ios,web --project-name mohe --org com.mohe .
 
+      - name: Raise Android compileSdk
+        run: |
+          sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' android/app/build.gradle.kts
+          grep -n "compileSdk" android/app/build.gradle.kts
+
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
