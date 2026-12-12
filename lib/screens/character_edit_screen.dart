@@ -1,7 +1,7 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../config/tokens.dart';
+import '../data/card_file_picker.dart';
 import '../data/character_card.dart';
 import '../data/character_store.dart';
 import '../ui/buttons.dart';
@@ -87,12 +87,7 @@ class _CharacterEditScreenState extends State<CharacterEditScreen> {
   }
 
   Future<void> _importPng() async {
-    final result = await FilePicker.platform.pickFiles(
-      withData: true,
-      type: FileType.image,
-    );
-    if (result == null || result.files.isEmpty) return;
-    final bytes = result.files.first.bytes;
+    final bytes = await pickCardImage();
     if (bytes == null) return;
     final character = CharacterCardImporter.fromPngBytes(bytes);
     if (!mounted) return;
