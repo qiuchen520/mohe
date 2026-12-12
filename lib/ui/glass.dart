@@ -91,14 +91,14 @@ class _GlassSheen extends CustomPainter {
     // 1) 描边：左上白到右下透明的渐变，模拟受光边缘
     final borderPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4
+      ..strokeWidth = 2.2
       ..shader = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          Colors.white.withValues(alpha: dark ? 0.45 : 0.95),
-          Colors.white.withValues(alpha: 0.06),
-          Colors.white.withValues(alpha: dark ? 0.20 : 0.55),
+          Colors.white.withValues(alpha: dark ? 0.75 : 1.0),
+          Colors.white.withValues(alpha: dark ? 0.18 : 0.35),
+          Colors.white.withValues(alpha: dark ? 0.42 : 0.85),
         ],
         stops: const [0.0, 0.55, 1.0],
       ).createShader(rect);
@@ -108,16 +108,24 @@ class _GlassSheen extends CustomPainter {
     final innerRect = rrect.deflate(1.6).outerRect;
     final innerPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0
+      ..strokeWidth = 1.6
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Colors.white.withValues(alpha: dark ? 0.28 : 0.60),
+          Colors.white.withValues(alpha: dark ? 0.40 : 0.75),
           Colors.white.withValues(alpha: 0.0),
         ],
       ).createShader(innerRect);
     canvas.drawRRect(rrect.deflate(1.6), innerPaint);
+
+    // 2.5) 外圈柔光：让玻璃边缘在浅色背景上也有轮廓
+    final halo = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6
+      ..color = tokens.primaryBlue.withValues(alpha: dark ? 0.10 : 0.14)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+    canvas.drawRRect(rrect.inflate(1.5), halo);
 
     // 3) 微色散：左上冷色、右下暖色各一条细边（液态玻璃的彩色边缘感）
     final cool = Paint()

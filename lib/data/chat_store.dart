@@ -21,10 +21,12 @@ class Conversation {
     required this.title,
     required this.messages,
     required this.updatedAt,
+    this.characterId = '',
   });
 
   final String id;
   String title;
+  String characterId;
   final List<StoredMessage> messages;
   DateTime updatedAt;
 
@@ -32,6 +34,7 @@ class Conversation {
         'id': id,
         'title': title,
         'updatedAt': updatedAt.toIso8601String(),
+        'characterId': characterId,
         'messages': messages.map((m) => m.toJson()).toList(),
       };
 
@@ -39,6 +42,7 @@ class Conversation {
         id: json['id'] as String,
         title: json['title'] as String? ?? '新对话',
         updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? '') ?? DateTime.now(),
+        characterId: json['characterId'] as String? ?? '',
         messages: ((json['messages'] as List<dynamic>?) ?? [])
             .map((e) => StoredMessage.fromJson(e as Map<String, dynamic>))
             .toList(),
@@ -72,10 +76,11 @@ class ChatStore {
     await prefs.setString(_key, jsonEncode(list.map((c) => c.toJson()).toList()));
   }
 
-  static Conversation create() => Conversation(
+  static Conversation create({String characterId = '', String title = '新对话'}) => Conversation(
         id: DateTime.now().microsecondsSinceEpoch.toString(),
-        title: '新对话',
+        title: title,
         messages: [],
         updatedAt: DateTime.now(),
+        characterId: characterId,
       );
 }
