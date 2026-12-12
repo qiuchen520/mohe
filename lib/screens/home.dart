@@ -2,16 +2,55 @@ import 'package:flutter/material.dart';
 
 import '../config/app_strings.dart';
 import '../config/tokens.dart';
+import '../data/chat_store.dart';
 import '../ui/brand_logo.dart';
+import '../ui/glass.dart';
 import '../ui/icon_action.dart';
 import 'chat_screen.dart';
 import 'settings_screen.dart';
 
-/// 主页：中间品牌 + 底部三个圆形图标入口（不再用全宽按钮）。
-class HomeScreen extends StatelessWidget {
+/// 主页：品牌 + 图标入口 + 最近会话（点进去继续聊）。
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.nickname});
 
   final String nickname;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  List<Conversation> _conversations = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  Future<void> _reload() async {
+    final list = await ChatStore.loadAll();
+    if (!mounted) return;
+    setState(() {
+      _conversations = list;
+      _loading = false;
+    });
+  }
+
+  Future<void> _openChat({String? id}) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => ChatScreen(conversationId: id)),
+    );
+    _reload();
+  }
+
+  Future<void> _openSettings() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const SettingsScreen()),
+    );
+    _reload();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,27 +59,35 @@ class HomeScreen extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: tokens.maxContentWidth),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(28, 84, 28, 40),
+            padding: const EdgeInsets.fromLTRB(24, 84, 24, 16),
             child: Column(
               children: [
-                const Spacer(flex: 3),
-                const BrandLogo(size: 92),
-                const SizedBox(height: 18),
-                Text(
-                  strings.appName,
-                  style: TextStyle(
-                    fontFamily: tokens.handFont,
-                    color: tokens.textPrimaryLight,
-                    fontSize: 44,
-                    letterSpacing: 4,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const BrandLogo(size: 76),
+                    const SizedBox(width: 14),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          strings.appName,
+                          style: TextStyle(
+                            fontFamily: tokens.handFont,
+                            color: tokens.textPrimaryLight,
+                            fontSize: 40,
+                            letterSpacing: 3,
+                          ),
+                        ),
+                        Text(
+                          widget.nickname.isEmpty ? strings.tagline : widget.nickname,
+                          style: TextStyle(color: tokens.textSecondaryLight, fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  nickname.isEmpty ? strings.tagline : nickname,
-                  style: TextStyle(color: tokens.textSecondaryLight, fontSize: 12),
-                ),
-                const Spacer(flex: 4),
+                const SizedBox(height: 28),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
@@ -48,30 +95,81 @@ class HomeScreen extends StatelessWidget {
                       icon: Icons.add_comment_rounded,
                       label: strings.homeNewChat,
                       primary: true,
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const ChatScreen()),
-                      ),
+                      onTap: () => _openChat(),
                     ),
                     GlassIconAction(
-                      icon: Icons.folder_open_rounded,
+                      icon: Icons.forum_rounded,
                       label: strings.homeRooms,
-                      onTap: () {},
+                      onTap: () => _openChat(
+                        id: _conversations.isEmpty ? null : _conversations.first.id,
+                      ),
                     ),
                     GlassIconAction(
                       icon: Icons.tune_rounded,
                       label: strings.homeSettings,
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const SettingsScreen()),
-                      ),
+                      onTap: _openSettings,
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 26),
+                Expanded(child: _recentList()),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _recentList() {
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_conversations.isEmpty) {
+      return Center(
+        child: Text(
+          strings.homeEmptyTitle,
+          style: TextStyle(color: tokens.textSecondaryLight, fontSize: 12),
+        ),
+      );
+    }
+    return ListView.separated(
+      padding: const EdgeInsets.only(bottom: 12),
+      itemCount: _conversations.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      itemBuilder: (context, i) {
+        final c = _conversations[i];
+        final last = c.messages.isEmpty ? '空会话' : c.messages.last.content;
+        return GestureDetector(
+          onTap: () => _openChat(id: c.id),
+          child: GlassSurface(
+            radius: tokens.radiusMd,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  c.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: tokens.textPrimaryLight,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  last,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: tokens.textSecondaryLight, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
