@@ -105,7 +105,7 @@ class _GlassSheen extends CustomPainter {
     canvas.drawRRect(rrect, borderPaint);
 
     // 2) 内亮：贴近描边再收 1.5px，只保留顶部两侧
-    final innerRect = rrect.deflate(1.6).toRect();
+    final innerRect = rrect.deflate(1.6).outerRect;
     final innerPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0
