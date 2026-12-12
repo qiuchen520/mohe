@@ -2,7 +2,31 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// 角色：多角色 RP 的基本单位（名字 / 头像 / 人设 / 开场白）。
+/// 世界书条目：命中关键词时把内容注入系统提示。
+class WorldBookEntry {
+  const WorldBookEntry({required this.keys, required this.content});
+
+  final List<String> keys;
+  final String content;
+
+  bool matches(String text) {
+    if (keys.isEmpty) return false;
+    final lower = text.toLowerCase();
+    return keys.any((k) => k.isNotEmpty && lower.contains(k.toLowerCase()));
+  }
+
+  Map<String, dynamic> toJson() => {'keys': keys, 'content': content};
+
+  static WorldBookEntry fromJson(Map<String, dynamic> json) => WorldBookEntry(
+        keys: ((json['keys'] as List<dynamic>?) ?? const [])
+            .map((e) => e.toString())
+            .where((e) => e.trim().isNotEmpty)
+            .toList(),
+        content: json['content'] as String? ?? '',
+      );
+}
+
+/// 角色：名字 / 头像 emoji / 人设 / 开场白 / 世界书。
 class Character {
   const Character({
     required this.id,
@@ -10,6 +34,7 @@ class Character {
     required this.emoji,
     required this.prompt,
     this.greeting = '',
+    this.worldBook = const [],
   });
 
   final String id;
@@ -17,6 +42,38 @@ class Character {
   final String emoji;
   final String prompt;
   final String greeting;
+  final List<WorldBookEntry> worldBook;
+
+  Character copyWith({
+    String? name,
+    String? emoji,
+    String? prompt,
+    String? greeting,
+    List<WorldBookEntry>? worldBook,
+  }) {
+    return Character(
+      id: id,
+      name: name ?? this.name,
+      emoji: emoji ?? this.emoji,
+      prompt: prompt ?? this.prompt,
+      greeting: greeting ?? this.greeting,
+      worldBook: worldBook ?? this.worldBook,
+    );
+  }
+
+  /// 组装最终系统提示：人设 + 命中的世界书条目。
+  String systemPromptFor(String recentText) {
+    final hits = worldBook.where((e) => e.matches(recentText)).toList();
+    if (hits.isEmpty) return prompt;
+    final buffer = StringBuffer(prompt)
+      ..writeln()
+      ..writeln()
+      ..writeln('[以下是与当前对话相关的设定资料，请作为背景参考]');
+    for (final entry in hits) {
+      buffer.writeln(entry.content.trim());
+    }
+    return buffer.toString();
+  }
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -24,14 +81,18 @@ class Character {
         'emoji': emoji,
         'prompt': prompt,
         'greeting': greeting,
+        'worldBook': worldBook.map((e) => e.toJson()).toList(),
       };
 
   static Character fromJson(Map<String, dynamic> json) => Character(
-        id: json['id'] as String,
+        id: json['id'] as String? ?? DateTime.now().microsecondsSinceEpoch.toString(),
         name: json['name'] as String? ?? '角色',
         emoji: json['emoji'] as String? ?? '🙂',
         prompt: json['prompt'] as String? ?? '',
         greeting: json['greeting'] as String? ?? '',
+        worldBook: ((json['worldBook'] as List<dynamic>?) ?? [])
+            .map((e) => WorldBookEntry.fromJson(e as Map<String, dynamic>))
+            .toList(),
       );
 }
 
@@ -80,12 +141,31 @@ class CharacterStore {
     await prefs.setString(_key, jsonEncode(list.map((c) => c.toJson()).toList()));
   }
 
-  static Character create({required String name, String emoji = '🙂', String prompt = ''}) {
+  static Future<void> upsert(Character character) async {
+    final all = await loadAll();
+    final index = all.indexWhere((c) => c.id == character.id);
+    if (index >= 0) {
+      all[index] = character;
+    } else {
+      all.add(character);
+    }
+    await saveAll(all);
+  }
+
+  static Character create({
+    required String name,
+    String emoji = '🙂',
+    String prompt = '',
+    String greeting = '',
+    List<WorldBookEntry> worldBook = const [],
+  }) {
     return Character(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       name: name.trim().isEmpty ? '新角色' : name.trim(),
       emoji: emoji,
       prompt: prompt.trim().isEmpty ? '你是一个乐于助人的助手。' : prompt.trim(),
+      greeting: greeting,
+      worldBook: worldBook,
     );
   }
 }

@@ -122,8 +122,8 @@ class _MoheAppState extends State<MoheApp> {
               ),
             if (_menuOpen && _phase == AppPhase.ready)
               Positioned(
-                top: 68,
-                left: 20,
+                top: 64,
+                left: 16,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 280, maxHeight: 420),
                   child: _MenuPanel(onClose: () => setState(() => _menuOpen = false)),
@@ -213,7 +213,8 @@ class _Glow extends StatelessWidget {
   }
 }
 
-/// i 形侧边面板：上圆点 + 下竖条，组成一个 "i"，里面是竖排图标。
+/// i 形侧边面板：**上面的圆点就是那颗蓝色三条杠按钮本身**，
+/// 这里只画下面的竖条，两者上下对齐组成一个 "i"。
 class _MenuPanel extends StatelessWidget {
   const _MenuPanel({required this.onClose});
 
@@ -236,51 +237,41 @@ class _MenuPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // i 的圆点
-        GlassSurface(
-          radius: tokens.radiusPill,
-          padding: const EdgeInsets.all(9),
-          child: Icon(Icons.circle, size: 8, color: tokens.primaryBlue),
-        ),
-        const SizedBox(height: 6),
-        // i 的竖条
-        GlassSurface(
-          radius: 18,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final page in menuPages)
-                for (final item in page.items)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 5),
-                    child: Tooltip(
-                      message: strings.resolve(item.labelKey),
-                      child: Semantics(
-                        button: true,
-                        label: strings.resolve(item.labelKey),
-                        child: GestureDetector(
-                          onTap: onClose,
-                          child: SizedBox(
-                            width: 40,
-                            height: 40,
-                            child: Icon(
-                              _iconFor(item.route),
-                              size: 21,
-                              color: tokens.textPrimaryLight,
-                            ),
+    return SizedBox(
+      width: tokens.panelWidth,
+      child: GlassSurface(
+        radius: 22,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final page in menuPages)
+              for (final item in page.items)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Tooltip(
+                    message: strings.resolve(item.labelKey),
+                    child: Semantics(
+                      button: true,
+                      label: strings.resolve(item.labelKey),
+                      child: GestureDetector(
+                        onTap: onClose,
+                        child: SizedBox(
+                          width: tokens.panelWidth - 12,
+                          height: 38,
+                          child: Icon(
+                            _iconFor(item.route),
+                            size: 21,
+                            color: tokens.textPrimaryLight,
                           ),
                         ),
                       ),
                     ),
                   ),
-            ],
-          ),
+                ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

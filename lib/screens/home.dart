@@ -6,6 +6,7 @@ import '../data/character_store.dart';
 import '../data/chat_store.dart';
 import '../ui/brand_logo.dart';
 import '../ui/glass.dart';
+import 'character_edit_screen.dart';
 import 'chat_screen.dart';
 import 'settings_screen.dart';
 
@@ -290,6 +291,18 @@ class _CharacterPicker extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: tokens.textSecondaryLight, fontSize: 11),
+                    ),
+                    trailing: IconButton(
+                      icon: Icon(Icons.edit_outlined,
+                          size: 18, color: tokens.textSecondaryLight),
+                      onPressed: () async {
+                        await Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => CharacterEditScreen(character: c),
+                          ),
+                        );
+                        if (context.mounted) Navigator.pop(context);
+                      },
                     ),
                     onTap: () => Navigator.pop(context, c),
                   );

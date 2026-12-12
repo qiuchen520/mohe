@@ -5,6 +5,7 @@ import '../data/character_store.dart';
 import '../data/chat_api.dart';
 import '../data/chat_store.dart';
 import '../data/settings_store.dart';
+import 'character_edit_screen.dart';
 import '../ui/glass.dart';
 
 /// TG 式聊天页：多角色、气泡带头像与时间、流式输出、本地持久化。
@@ -98,7 +99,21 @@ class _ChatScreenState extends State<ChatScreen> {
   AppSettings get _effectiveSettings {
     final char = _character;
     if (char == null || char.prompt.trim().isEmpty) return _settings;
-    return _settings.copyWith(systemPrompt: char.prompt);
+    final conv = _conv;
+    final recent = conv == null
+        ? ''
+        : conv.messages.reversed.take(6).map((m) => m.content).join('\n');
+    return _settings.copyWith(systemPrompt: char.systemPromptFor(recent));
+  }
+
+  Future<void> _editCharacter() async {
+    final char = _character;
+    if (char == null) return;
+    final updated = await Navigator.of(context).push<Character>(
+      MaterialPageRoute(builder: (_) => CharacterEditScreen(character: char)),
+    );
+    if (updated == null || !mounted) return;
+    setState(() => _character = updated);
   }
 
   Future<void> _send() async {
@@ -178,8 +193,8 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  Widget _avatar(double size) {
-    return Container(
+  Widget _avatar(double size, {bool tappable = false}) {
+    final content = Container(
       width: size,
       height: size,
       alignment: Alignment.center,
@@ -196,6 +211,8 @@ class _ChatScreenState extends State<ChatScreen> {
       ),
       child: Text(_character?.emoji ?? '🙂', style: TextStyle(fontSize: size * 0.45)),
     );
+    if (!tappable) return content;
+    return GestureDetector(onTap: _editCharacter, child: content);
   }
 
   Widget _header() {
@@ -209,7 +226,7 @@ class _ChatScreenState extends State<ChatScreen> {
             icon: Icon(Icons.arrow_back_rounded, color: tokens.textPrimaryLight),
             tooltip: '返回',
           ),
-          _avatar(36),
+          _avatar(36, tappable: true),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -269,10 +286,10 @@ class _ChatScreenState extends State<ChatScreen> {
       decoration: BoxDecoration(
         color: mine ? tokens.primaryBlue : Colors.white,
         borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(mine ? 16 : 5),
-          topRight: Radius.circular(mine ? 5 : 16),
-          bottomLeft: const Radius.circular(16),
-          bottomRight: const Radius.circular(16),
+          topLeft: const Radius.circular(18),
+          topRight: const Radius.circular(18),
+          bottomLeft: Radius.circular(mine ? 18 : 4),
+          bottomRight: Radius.circular(mine ? 4 : 18),
         ),
         boxShadow: const [
           BoxShadow(color: Color(0x12000000), blurRadius: 10, offset: Offset(0, 5)),
@@ -308,7 +325,8 @@ class _ChatScreenState extends State<ChatScreen> {
         crossAxisAlignment: CrossAxisAlignment.end,
         mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
         children: [
-          if (!mine) ...[_avatar(28), const SizedBox(width: 8)],
+          // 头像底部与气泡底部对齐，尖角正好贴着头像
+          if (!mine) ...[_avatar(30), const SizedBox(width: 6)],
           bubble,
         ],
       ),
